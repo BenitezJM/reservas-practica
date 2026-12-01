@@ -28,7 +28,7 @@ Cada tarea es pequeña, verificable, incluye sus propios tests y se debe marcar 
 - [x] **T3.1 — DTOs inmutables del contrato de API:**  
   Definir los DTOs inmutables (records de Java) en `reserva.dto`: `DisponibilidadResponse`, `TurnoDto`, `CrearReservaRequest` y `ReservaResponse`, con validaciones Bean Validation y formato JSON apropiado para fechas y horas.  
   *Verificación:* Tests unitarios de serialización/deserialización y validación de los DTOs.
-- [ ] **T3.2 — Excepciones de dominio y Manejo global de errores (RFC 7807):**  
+- [x] **T3.2 — Excepciones de dominio y Manejo global de errores (RFC 7807):**  
   Crear excepciones de dominio (`RecursoNoEncontradoException`, `ReglaNegocioException`, `ReservaSolapadaException`) y `GlobalExceptionHandler` (`@RestControllerAdvice`) que formatee errores en estándar *Problem Details* (RFC 7807) para errores 400, 404, 409 (incluyendo violación de exclusion constraint de PostgreSQL) y 500.  
   *Verificación:* Tests unitarios con `MockMvc` verificando la estructura de error JSON ante cada tipo de excepción.
 - [ ] **T3.3 — Endpoint de Disponibilidad (GET /canchas/{id}/disponibilidad):**  
