@@ -3,6 +3,7 @@ package com.reservas.practica.tarifa;
 import com.reservas.practica.complejo.Cancha;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
+import java.time.OffsetDateTime;
 import java.util.Objects;
 
 @Entity
@@ -19,6 +20,16 @@ public class TarifaHoraria {
 
     @Column(name = "precio", nullable = false, precision = 10, scale = 2)
     private BigDecimal precio;
+
+    @Column(name = "creada_en", nullable = false, updatable = false)
+    private OffsetDateTime creadaEn;
+
+    @PrePersist
+    protected void onCreate() {
+        if (creadaEn == null) {
+            creadaEn = OffsetDateTime.now();
+        }
+    }
 
     public TarifaHoraria() {
     }
@@ -50,6 +61,14 @@ public class TarifaHoraria {
 
     public void setPrecio(BigDecimal precio) {
         this.precio = precio;
+    }
+
+    public OffsetDateTime getCreadaEn() {
+        return creadaEn;
+    }
+
+    public void setCreadaEn(OffsetDateTime creadaEn) {
+        this.creadaEn = creadaEn;
     }
 
     @Override

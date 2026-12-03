@@ -31,7 +31,7 @@ Cada tarea es pequeña, verificable, incluye sus propios tests y se debe marcar 
 - [x] **T3.2 — Excepciones de dominio y Manejo global de errores (RFC 7807):**  
   Crear excepciones de dominio (`RecursoNoEncontradoException`, `ReglaNegocioException`, `ReservaSolapadaException`) y `GlobalExceptionHandler` (`@RestControllerAdvice`) que formatee errores en estándar *Problem Details* (RFC 7807) para errores 400, 404, 409 (incluyendo violación de exclusion constraint de PostgreSQL) y 500.  
   *Verificación:* Tests unitarios con `MockMvc` verificando la estructura de error JSON ante cada tipo de excepción.
-- [ ] **T3.3 — Endpoint de Disponibilidad (GET /canchas/{id}/disponibilidad):**  
+- [x] **T3.3 — Endpoint de Disponibilidad (GET /canchas/{id}/disponibilidad):**  
   Implementar `DisponibilidadService` y `DisponibilidadController`. Generar slots de 60 minutos según el horario del complejo (R2), verificar fechas pasadas (R6) y marcar turnos libres u ocupados según reservas existentes.  
   *Verificación:* Tests unitarios del cálculo de turnos y test de integración `DisponibilidadControllerIT` contra Testcontainers.
 - [ ] **T3.4 — Endpoint de Creación de Reserva (POST /reservas):**  

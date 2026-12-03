@@ -8,5 +8,6 @@
     <include file="db/changelog/changesets/001-crear-tablas-iniciales.xml"/>
     <include file="db/changelog/changesets/002-exclusion-constraint-reserva.xml"/>
     <include file="db/changelog/changesets/003-datos-semilla-desarrollo.xml"/>
+    <include file="db/changelog/changesets/004-agregar-creada-en-tarifa.xml"/>
 
 </databaseChangeLog>

@@ -26,6 +26,7 @@ Para cumplir con el Principio 10 de la Constitución (*"Cambios pequeños. Una t
    - `id` (BIGSERIAL / BIGINT, PK)
    - `cancha_id` (BIGINT, FK a `cancha(id)`, NOT NULL)
    - `precio` (NUMERIC(10, 2), NOT NULL)
+   - `creada_en` (TIMESTAMPTZ, NOT NULL, DEFAULT CURRENT_TIMESTAMP)
 4. **`usuario`**:
    - `id` (BIGSERIAL / BIGINT, PK)
    - `email` (VARCHAR(150), UNIQUE, NOT NULL)
@@ -58,6 +59,7 @@ Para cumplir con el Principio 10 de la Constitución (*"Cambios pequeños. Una t
   - `001-crear-tablas-iniciales.xml`: creación de tablas, índices y claves foráneas.
   - `002-exclusion-constraint-reserva.xml`: habilitación de `btree_gist` y creación del constraint de no solapamiento.
   - `003-datos-semilla-desarrollo.xml`: carga inicial de un complejo, 2 canchas, tarifa y 1 usuario de prueba para poder probar en desarrollo local.
+  - `004-agregar-creada-en-tarifa.xml`: agrega `creada_en` en `tarifa_horaria` para consultar siempre la última tarifa dada de alta por cancha.
 
 ---
 
