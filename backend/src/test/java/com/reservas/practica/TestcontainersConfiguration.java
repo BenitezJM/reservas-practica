@@ -3,6 +3,7 @@ package com.reservas.practica;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Profile;
 import org.testcontainers.containers.PostgreSQLContainer;
 
 /**
@@ -13,6 +14,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
  * configuración comparten el mismo contexto cacheado, también comparten un único
  * contenedor (ver documentación de Spring Boot sobre Testcontainers).</p>
  */
+@Profile("!test")
 @TestConfiguration(proxyBeanMethods = false)
 public class TestcontainersConfiguration {
 
