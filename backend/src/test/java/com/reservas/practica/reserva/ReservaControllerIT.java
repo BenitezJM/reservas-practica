@@ -22,11 +22,18 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -240,7 +247,74 @@ class ReservaControllerIT {
         assertThat(reservaOriginal.getPrecioFinal()).isEqualByComparingTo("5000.00");
     }
 
+    @Test
+    @DisplayName("R1: dos reservas simultáneas para el mismo turno dejan una sola reserva (201 y 409)")
+    void debeGarantizarUnaSolaReservaAntePeticionesConcurrentes() throws Exception {
+        Cancha cancha = canchaFutbol5();
+        Usuario primerCliente = clienteDePrueba();
+        Usuario segundoCliente = usuarioRepository.save(
+                new Usuario("cliente-concurrente@test.com", "Cliente Concurrente", RolUsuario.CLIENTE));
+        usuariosCreadosIds.add(segundoCliente.getId());
+
+        OffsetDateTime inicio = enFechaFutura(9);
+
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+        // Ambos hilos avisan que están listos y esperan la "largada" del hilo principal.
+        CountDownLatch listos = new CountDownLatch(2);
+        CountDownLatch largada = new CountDownLatch(1);
+
+        try {
+            Future<MvcResult> primera = executor.submit(
+                    peticionConcurrente(cancha, primerCliente, inicio, listos, largada));
+            Future<MvcResult> segunda = executor.submit(
+                    peticionConcurrente(cancha, segundoCliente, inicio, listos, largada));
+
+            assertThat(listos.await(5, TimeUnit.SECONDS))
+                    .as("ambos hilos deben estar listos antes de la largada")
+                    .isTrue();
+            largada.countDown();
+
+            MvcResult resultado1 = primera.get(10, TimeUnit.SECONDS);
+            MvcResult resultado2 = segunda.get(10, TimeUnit.SECONDS);
+
+            List<Integer> estados = List.of(
+                    resultado1.getResponse().getStatus(),
+                    resultado2.getResponse().getStatus());
+
+            assertThat(estados).containsExactlyInAnyOrder(201, 409);
+
+            MvcResult conflicto = resultado1.getResponse().getStatus() == 409 ? resultado1 : resultado2;
+            assertThat(conflicto.getResponse().getContentAsString(StandardCharsets.UTF_8))
+                    .contains("Reserva solapada");
+        } finally {
+            // Libera cualquier tarea que siga esperando y limpia los hilos.
+            largada.countDown();
+            executor.shutdownNow();
+            executor.awaitTermination(5, TimeUnit.SECONDS);
+        }
+
+        assertThat(reservaRepository.count()).isEqualTo(1);
+    }
+
     // ── Helpers locales ─────────────────────────────────────────────────────
+
+    private Callable<MvcResult> peticionConcurrente(
+            Cancha cancha,
+            Usuario usuario,
+            OffsetDateTime inicio,
+            CountDownLatch listos,
+            CountDownLatch largada) {
+        return () -> {
+            listos.countDown();
+            if (!largada.await(5, TimeUnit.SECONDS)) {
+                throw new IllegalStateException("No se recibió la señal de largada");
+            }
+            return mockMvc.perform(post("/api/v1/reservas")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(jsonReserva(cancha.getId(), usuario.getId(), inicio)))
+                    .andReturn();
+        };
+    }
 
     private Cancha canchaFutbol5() {
         return canchaRepository.findAll().stream()
