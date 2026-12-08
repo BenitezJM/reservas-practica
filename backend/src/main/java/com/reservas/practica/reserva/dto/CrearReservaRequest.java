@@ -7,6 +7,7 @@ public record CrearReservaRequest(
     @NotNull(message = "El id de la cancha es obligatorio")
     Long canchaId,
 
+    @NotNull(message = "El id del usuario es obligatorio")
     Long usuarioId,
 
     @NotNull(message = "La fecha y hora de inicio es obligatoria")

@@ -102,10 +102,12 @@ Base path: `/api/v1`
   ```json
   {
     "canchaId": 1,
+    "usuarioId": 2,
     "fechaInicio": "2026-11-20T08:00:00Z",
     "fechaFin": "2026-11-20T09:00:00Z"
   }
   ```
+  > `usuarioId` es **provisional** hasta implementar autenticación real (ver ADR 0005). El servicio valida que exista y tenga rol `CLIENTE`.
 - **Respuesta 201 Created:**
   ```json
   {
@@ -120,7 +122,7 @@ Base path: `/api/v1`
   }
   ```
 - **Errores:**
-  - `400 Bad Request`: Horario fuera de apertura del complejo, duración distinta a 60 min, o fecha en el pasado.
+  - `400 Bad Request`: Horario fuera de apertura del complejo, duración distinta a 60 min, fecha en el pasado o usuario sin rol `CLIENTE`.
   - `404 Not Found`: Cancha o usuario no encontrado.
   - `409 Conflict`: Si el turno ya se encuentra reservado por otra reserva activa (Regla R1).
 
@@ -178,6 +180,7 @@ Estructura modular en `frontend/src/app`:
 - **ADR 0001 (Monorepo y feature packages):** Se respeta la estructura de paquetes por feature.
 - **ADR 0002 (PostgreSQL):** Se aprovecha `btree_gist` para la exclusion constraint de rangos de tiempo.
 - **ADR 0003 (Liquibase XML):** Migraciones administradas vía changelogs XML modulares incluidos en `db.changelog-master.xml`.
+- **ADR 0005 (Identidad provisional):** `usuarioId` viaja en el body hasta implementar autenticación real; el servicio valida existencia y rol `CLIENTE`.
 
 ---
 
@@ -186,6 +189,7 @@ Estructura modular en `frontend/src/app`:
 1. **Unitarios (JUnit 5 + AssertJ):**
    - Validar algoritmos de generación de turnos en `DisponibilidadService` (horario de apertura vs intervalos de 60 minutos).
    - Validar validaciones de fecha futura (R6).
+   - Validar reglas R2/R3/R6 y traducción de errores en `ReservaService` (turno válido, precio vigente, no solapamiento).
 2. **Integración con Testcontainers (PostgreSQL real):**
    - `DisponibilidadControllerIT`: consultar turnos y verificar que los turnos con reservas confirmadas aparecen como no disponibles.
    - `ReservaControllerIT`: flujo completo de crear una reserva y persistencia en BD.

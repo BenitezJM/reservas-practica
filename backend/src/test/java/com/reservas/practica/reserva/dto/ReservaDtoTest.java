@@ -90,11 +90,12 @@ class ReservaDtoTest {
 
         Set<ConstraintViolation<CrearReservaRequest>> violations = validator.validate(request);
 
-        assertThat(violations).hasSize(3);
+        assertThat(violations).hasSize(4);
         assertThat(violations)
                 .extracting(ConstraintViolation::getMessage)
                 .containsExactlyInAnyOrder(
                         "El id de la cancha es obligatorio",
+                        "El id del usuario es obligatorio",
                         "La fecha y hora de inicio es obligatoria",
                         "La fecha y hora de fin es obligatoria"
                 );

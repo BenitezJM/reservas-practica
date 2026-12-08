@@ -19,6 +19,7 @@ Permitir a los usuarios con rol `CLIENTE` consultar la disponibilidad de turnos 
 - Pasarela de pagos reales (fuera del MVP según `docs/dominio.md`).
 - Administración y CRUD de complejos, canchas y tarifas (se gestiona vía administración / datos semilla iniciales).
 - Notificaciones por email o SMS.
+- Autenticación real (login/JWT): durante esta spec el usuario se identifica con `usuarioId` en el body (ver ADR 0005).
 
 ---
 
@@ -65,6 +66,7 @@ Permitir a los usuarios con rol `CLIENTE` consultar la disponibilidad de turnos 
 
 - **Formato de errores:** Todos los errores de la API deben seguir el estándar RFC 7807 / RFC 9457 (*Problem Details*) con campos `title`, `status`, `detail` e `instance`.
 - **Cancha inexistente:** Si el identificador de la cancha no existe, responder `404 Not Found`.
+- **Usuario inexistente:** Si el `usuarioId` no existe, responder `404 Not Found`. Si existe pero no tiene rol `CLIENTE`, responder `400 Bad Request`.
 - **Complejo cerrado:** Si la fecha solicitada cae en un día en que el complejo no opera, la consulta debe devolver lista de turnos vacía o indicar que el complejo está cerrado.
 
 ---
