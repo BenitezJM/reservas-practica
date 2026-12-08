@@ -1,0 +1,98 @@
+.disponibilidad {
+  max-width: 720px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.disponibilidad__header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.disponibilidad__fecha {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.turnos-lista {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 0.75rem;
+}
+
+.turno-card {
+  width: 100%;
+  padding: 0.75rem;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  text-align: left;
+  cursor: pointer;
+  background: #ffffff;
+}
+
+.turno-card--disponible {
+  border-color: #16a34a;
+  background: #f0fdf4;
+}
+
+.turno-card--ocupado {
+  border-color: #e5e7eb;
+  background: #f3f4f6;
+  color: #6b7280;
+  cursor: not-allowed;
+}
+
+.turno-card--seleccionado {
+  outline: 2px solid #2563eb;
+  background: #eff6ff;
+}
+
+.turno-card__horario {
+  font-weight: 600;
+}
+
+.reserva-confirmacion {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  border-radius: 8px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.btn-confirmar {
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 6px;
+  background: #2563eb;
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.reserva-exito {
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  background: #dcfce7;
+  color: #166534;
+}
+
+.disponibilidad__error {
+  color: #b91c1c;
+}

@@ -1,0 +1,76 @@
+<section class="disponibilidad">
+  <header class="disponibilidad__header">
+    <h1>Disponibilidad de Cancha #{{ canchaId() }}</h1>
+    <div class="disponibilidad__fecha">
+      <label for="fecha-input">Fecha:</label>
+      <input
+        id="fecha-input"
+        type="date"
+        [value]="fecha()"
+        (change)="onFechaChange($any($event.target).value)"
+      />
+    </div>
+  </header>
+
+  @if (cargando()) {
+    <p class="disponibilidad__estado">Cargando turnos...</p>
+  } @else if (error()) {
+    <p class="disponibilidad__error" role="alert">{{ error() }}</p>
+  } @else {
+    <p class="disponibilidad__resumen">
+      Turnos disponibles: <strong>{{ turnosDisponibles() }}</strong> de {{ turnos().length }}
+    </p>
+
+    <ul class="turnos-lista">
+      @for (turno of turnos(); track turno.horaInicio) {
+        <li>
+          <button
+            type="button"
+            class="turno-card"
+            [class.turno-card--disponible]="turno.disponible"
+            [class.turno-card--ocupado]="!turno.disponible"
+            [class.turno-card--seleccionado]="
+              turnoSeleccionado()?.horaInicio === turno.horaInicio
+            "
+            [disabled]="!turno.disponible"
+            (click)="seleccionarTurno(turno)"
+          >
+            <span class="turno-card__horario">
+              {{ turno.horaInicio }} - {{ turno.horaFin }}
+            </span>
+            <span class="turno-card__precio">${{ turno.precio }}</span>
+            <span class="turno-card__estado">
+              {{ turno.disponible ? 'Disponible' : 'Ocupado' }}
+            </span>
+          </button>
+        </li>
+      } @empty {
+        <li class="disponibilidad__estado">No hay turnos para esta fecha.</li>
+      }
+    </ul>
+  }
+
+  @if (turnoSeleccionado(); as seleccionado) {
+    <div class="reserva-confirmacion">
+      <p>
+        Turno seleccionado:
+        <strong>{{ seleccionado.horaInicio }} - {{ seleccionado.horaFin }}</strong>
+        (${{ seleccionado.precio }})
+      </p>
+      <button
+        type="button"
+        class="btn-confirmar"
+        [disabled]="cargando()"
+        (click)="confirmarReserva()"
+      >
+        Confirmar reserva
+      </button>
+    </div>
+  }
+
+  @if (reservaConfirmada(); as confirmada) {
+    <div class="reserva-exito" role="status">
+      Reserva #{{ confirmada.id }} confirmada ({{ confirmada.estado }}).
+    </div>
+  }
+</section>

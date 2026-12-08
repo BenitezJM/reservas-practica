@@ -47,9 +47,9 @@ Cada tarea es pequeña, verificable, incluye sus propios tests y se debe marcar 
 - [x] **T4.1 — Inicialización del proyecto Angular:**  
   Inicializar el esqueleto del frontend en `frontend/` con Angular 22, componentes standalone, configuración de routing y configuración de `provideHttpClient()`.  
   *Verificación:* `npm test` y `npm start` compilan sin errores.
-- [ ] **T4.2 — Servicio HTTP de Disponibilidad y Reservas:**  
+- [x] **T4.2 — Servicio HTTP de Disponibilidad y Reservas:**  
   Crear `disponibilidad.service.ts` con métodos tipados para consultar turnos y solicitar reserva contra la API backend.  
   *Verificación:* Test unitario del servicio con `HttpTestingController`.
-- [ ] **T4.3 — Componente interactivo de Calendario y Turnos:**  
+- [x] **T4.3 — Componente interactivo de Calendario y Turnos:**  
   Crear componente standalone con selector de fecha, listado de turnos usando Signals (`signal`, `computed`), estados visuales (disponible / no disponible) y botón de confirmación de reserva.  
   *Verificación:* Test unitario del componente y verificación manual en el navegador conectando con el backend.
