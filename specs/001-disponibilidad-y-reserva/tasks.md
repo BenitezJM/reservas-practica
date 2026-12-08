@@ -44,7 +44,7 @@ Cada tarea es pequeña, verificable, incluye sus propios tests y se debe marcar 
 ---
 
 ### Fase 4: Frontend y UI (Angular 22)
-- [ ] **T4.1 — Inicialización del proyecto Angular:**  
+- [x] **T4.1 — Inicialización del proyecto Angular:**  
   Inicializar el esqueleto del frontend en `frontend/` con Angular 22, componentes standalone, configuración de routing y configuración de `provideHttpClient()`.  
   *Verificación:* `npm test` y `npm start` compilan sin errores.
 - [ ] **T4.2 — Servicio HTTP de Disponibilidad y Reservas:**  
