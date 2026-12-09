@@ -21,6 +21,9 @@ public class Usuario {
     @Column(name = "rol", nullable = false, length = 20)
     private RolUsuario rol;
 
+    @Column(name = "password_hash", nullable = false, length = 255)
+    private String passwordHash;
+
     public Usuario() {
     }
 
@@ -28,6 +31,13 @@ public class Usuario {
         this.email = email;
         this.nombre = nombre;
         this.rol = rol;
+    }
+
+    public Usuario(String email, String nombre, RolUsuario rol, String passwordHash) {
+        this.email = email;
+        this.nombre = nombre;
+        this.rol = rol;
+        this.passwordHash = passwordHash;
     }
 
     public Long getId() {
@@ -60,6 +70,14 @@ public class Usuario {
 
     public void setRol(RolUsuario rol) {
         this.rol = rol;
+    }
+
+    public String getPasswordHash() {
+        return passwordHash;
+    }
+
+    public void setPasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
     }
 
     @Override
