@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import {
   CrearReservaRequest,
@@ -83,8 +84,8 @@ export class DisponibilidadComponent implements OnInit {
     const request: CrearReservaRequest = {
       canchaId: this.canchaId(),
       usuarioId: 1,
-      fechaInicio: `${this.fecha()}T${turno.horaInicio}:00-03:00`,
-      fechaFin: `${this.fecha()}T${turno.horaFin}:00-03:00`,
+      fechaInicio: `${this.fecha()}T${turno.horaInicio}:00Z`,
+      fechaFin: `${this.fecha()}T${turno.horaFin}:00Z`,
     };
 
     this.disponibilidadService.crearReserva(request).subscribe({
@@ -93,8 +94,12 @@ export class DisponibilidadComponent implements OnInit {
         this.turnoSeleccionado.set(null);
         this.cargarDisponibilidad();
       },
-      error: () => {
-        this.error.set('No se pudo confirmar la reserva.');
+      error: (err: HttpErrorResponse) => {
+        const detail =
+          typeof err.error?.detail === 'string'
+            ? err.error.detail
+            : 'No se pudo confirmar la reserva.';
+        this.error.set(detail);
         this.cargando.set(false);
       },
     });
