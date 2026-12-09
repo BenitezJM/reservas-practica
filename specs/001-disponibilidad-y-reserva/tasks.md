@@ -53,3 +53,6 @@ Cada tarea es pequeña, verificable, incluye sus propios tests y se debe marcar 
 - [x] **T4.3 — Componente interactivo de Calendario y Turnos:**  
   Crear componente standalone con selector de fecha, listado de turnos usando Signals (`signal`, `computed`), estados visuales (disponible / no disponible) y botón de confirmación de reserva.  
   *Verificación:* Test unitario del componente y verificación manual en el navegador conectando con el backend.
+- [x] **T4.4 — Configuración de proxy de desarrollo para API (`/api` -> `http://localhost:8080`):**  
+  Crear `frontend/proxy.conf.json` y configurarlo en `frontend/angular.json` para que `npm start` redirija las peticiones `/api` al backend local sin problemas de CORS.  
+  *Verificación:* `npm run build` y `npm test` siguen pasando sin errores.
