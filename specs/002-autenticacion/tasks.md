@@ -2,7 +2,7 @@
 
 Cada tarea: pequeña, verificable y con su test.
 
-- [ ] T1 — Agregar dependencias `spring-boot-starter-security` y `jjwt` en `backend/pom.xml` y configuración base de JWT (secreto y TTL) en `application.yml` — verificación: `./mvnw test-compile`.
+- [x] T1 — Agregar dependencias `spring-boot-starter-security` y `jjwt` en `backend/pom.xml` y configuración base de JWT (secreto y TTL) en `application.yml` — verificación: `./mvnw test-compile`.
 - [ ] T2 — Crear migración Liquibase para agregar `password_hash`, `rol` (`CLIENTE`/`ADMIN`) y unicidad de `email` en minúsculas en `usuario`, y actualizar entidad `Usuario` + enum `Rol` — verificación: `./mvnw verify` (migración aplica en PostgreSQL).
 - [ ] T3 — Implementar `JwtService`, `JwtAuthenticationFilter` y `SecurityConfig` (stateless, BCrypt, endpoints públicos explícitos y respuestas `401`/`403` en RFC 7807) — verificación: tests de contexto y seguridad.
 - [ ] T4 — Implementar `AuthService` y `AuthController` (`POST /api/v1/auth/registro` y `POST /api/v1/auth/login`) con DTOs y validaciones (password >= 8, email normalizado) — verificación: tests de integración contra PostgreSQL (201, 409, 400, 200, 401).
