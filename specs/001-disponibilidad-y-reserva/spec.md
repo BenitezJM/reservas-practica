@@ -49,16 +49,16 @@ Permitir a los usuarios con rol `CLIENTE` consultar la disponibilidad de turnos 
 ## Criterios de aceptación
 
 ### Consulta de disponibilidad
-- [ ] **CA1.1 - Fecha válida con turnos:** Dado un complejo abierto de 09:00 a 12:00 (turnos de 60 min) y una cancha sin reservas para una fecha futura, al consultar la disponibilidad se devuelven 3 turnos disponibles: `09:00 - 10:00`, `10:00 - 11:00` y `11:00 - 12:00` con sus respectivos precios.
-- [ ] **CA1.2 - Turno ocupado no disponible:** Dado un turno de `10:00 - 11:00` con una reserva activa (`CONFIRMADA`), al consultar disponibilidad dicho turno se marca como `DISPONIBLE = false` (o se excluye de las opciones seleccionables).
-- [ ] **CA1.3 - Fecha en el pasado:** Dado un intento de consultar una fecha anterior a la fecha actual, el sistema responde con error de validación `400 Bad Request`.
+- [x] **CA1.1 - Fecha válida con turnos:** Dado un complejo abierto de 09:00 a 12:00 (turnos de 60 min) y una cancha sin reservas para una fecha futura, al consultar la disponibilidad se devuelven 3 turnos disponibles: `09:00 - 10:00`, `10:00 - 11:00` y `11:00 - 12:00` con sus respectivos precios.
+- [x] **CA1.2 - Turno ocupado no disponible:** Dado un turno de `10:00 - 11:00` con una reserva activa (`CONFIRMADA`), al consultar disponibilidad dicho turno se marca como `DISPONIBLE = false` (o se excluye de las opciones seleccionables).
+- [x] **CA1.3 - Fecha en el pasado:** Dado un intento de consultar una fecha anterior a la fecha actual, el sistema responde con error de validación `400 Bad Request`.
 
 ### Creación de reserva
-- [ ] **CA2.1 - Reserva exitosa:** Dado un cliente autenticado y un turno libre dentro del horario válido, cuando solicita la reserva, el sistema la crea en estado `CONFIRMADA`, asigna el `precioFinal` calculado, asocia el ID del usuario y retorna código `201 Created` con los datos de la reserva.
-- [ ] **CA2.2 - Intento de reserva solapada (Conflicto):** Dado un turno que ya tiene una reserva activa, cuando otro usuario intenta reservar ese mismo turno, el sistema rechaza la operación con código `409 Conflict` y un mensaje claro.
-- [ ] **CA2.3 - Concurrencia (Dos reservas simultáneas):** Dados dos clientes enviando al mismo milisegundo una solicitud de reserva para el mismo turno libre, exactamente una debe completarse con éxito (`201 Created`) y la otra debe fallar con `409 Conflict`.
-- [ ] **CA2.4 - Horario fuera de apertura:** Dado un turno fuera del rango de atención del complejo (ej. a las 02:00 AM), el sistema rechaza la solicitud con `400 Bad Request`.
-- [ ] **CA2.5 - Reserva en el pasado:** Dado un intento de reservar un horario ya transcurrido, el sistema rechaza la solicitud con `400 Bad Request`.
+- [x] **CA2.1 - Reserva exitosa:** Dado un cliente autenticado y un turno libre dentro del horario válido, cuando solicita la reserva, el sistema la crea en estado `CONFIRMADA`, asigna el `precioFinal` calculado, asocia el ID del usuario y retorna código `201 Created` con los datos de la reserva.
+- [x] **CA2.2 - Intento de reserva solapada (Conflicto):** Dado un turno que ya tiene una reserva activa, cuando otro usuario intenta reservar ese mismo turno, el sistema rechaza la operación con código `409 Conflict` y un mensaje claro.
+- [x] **CA2.3 - Concurrencia (Dos reservas simultáneas):** Dados dos clientes enviando al mismo milisegundo una solicitud de reserva para el mismo turno libre, exactamente una debe completarse con éxito (`201 Created`) y la otra debe fallar con `409 Conflict`.
+- [x] **CA2.4 - Horario fuera de apertura:** Dado un turno fuera del rango de atención del complejo (ej. a las 02:00 AM), el sistema rechaza la solicitud con `400 Bad Request`.
+- [x] **CA2.5 - Reserva en el pasado:** Dado un intento de reservar un horario ya transcurrido, el sistema rechaza la solicitud con `400 Bad Request`.
 
 ---
 
