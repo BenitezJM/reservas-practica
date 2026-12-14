@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+import org.springframework.security.access.AccessDeniedException;
 
 /**
  * Manejo centralizado de excepciones para toda la API.
@@ -107,6 +108,17 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         );
     }
 
+    @ExceptionHandler(AccessDeniedException.class)
+    public ProblemDetail handleAccessDenied(AccessDeniedException ex, WebRequest request) {
+        log.error("Acceso denegado", ex);        
+        return buildProblemDetail(
+            HttpStatus.FORBIDDEN,
+            "Acceso denegado",
+            "No tiene permisos para acceder a este recurso",
+            request
+        );
+    }
+
     // ── Helpers ─────────────────────────────────────────────────────────────
 
     private ProblemDetail buildProblemDetail(HttpStatus status, String title, String detail, WebRequest request) {
@@ -131,3 +143,4 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return cause.getMessage() != null ? cause.getMessage().toLowerCase() : "";
     }
 }
+
