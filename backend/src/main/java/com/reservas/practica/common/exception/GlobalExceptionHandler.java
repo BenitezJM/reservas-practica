@@ -47,6 +47,16 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return buildProblemDetail(HttpStatus.BAD_REQUEST, "Regla de negocio violada", ex.getMessage(), request);
     }
 
+    @ExceptionHandler(EmailDuplicadoException.class)
+    public ProblemDetail handleEmailDuplicado(EmailDuplicadoException ex, WebRequest request) {
+        return buildProblemDetail(HttpStatus.CONFLICT, "Email duplicado", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(CredencialesInvalidasException.class)
+    public ProblemDetail handleCredencialesInvalidas(CredencialesInvalidasException ex, WebRequest request) {
+        return buildProblemDetail(HttpStatus.UNAUTHORIZED, "Credenciales inválidas", ex.getMessage(), request);
+    }
+
     @ExceptionHandler(ReservaSolapadaException.class)
     public ProblemDetail handleReservaSolapada(ReservaSolapadaException ex, WebRequest request) {
         return buildProblemDetail(HttpStatus.CONFLICT, "Reserva solapada", ex.getMessage(), request);
