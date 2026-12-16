@@ -39,8 +39,7 @@ public class ReservaService {
     private static final int DURACION_TURNO_MINUTOS = 60;
 
     private final ReservaRepository reservaRepository;
-    private final CanchaRepository canchaRepository;
-    private final UsuarioRepository usuarioRepository;
+    private final CanchaRepository canchaRepository;    
     private final TarifaHorariaRepository tarifaHorariaRepository;
     private final Clock clock;
 
@@ -60,14 +59,13 @@ public class ReservaService {
             TarifaHorariaRepository tarifaHorariaRepository,
             Clock clock) {
         this.reservaRepository = reservaRepository;
-        this.canchaRepository = canchaRepository;
-        this.usuarioRepository = usuarioRepository;
+        this.canchaRepository = canchaRepository;        
         this.tarifaHorariaRepository = tarifaHorariaRepository;
         this.clock = clock;
     }
 
     @Transactional
-    public ReservaResponse crearReserva(CrearReservaRequest request) {
+    public ReservaResponse crearReserva(CrearReservaRequest request, Usuario usuario) {
         // Normalizamos a UTC: el contrato y la base de datos trabajan en UTC (ver plan 001, riesgo de zonas horarias).
         OffsetDateTime inicio = request.fechaInicio().withOffsetSameInstant(ZoneOffset.UTC);
         OffsetDateTime fin = request.fechaFin().withOffsetSameInstant(ZoneOffset.UTC);
@@ -78,7 +76,7 @@ public class ReservaService {
         Cancha cancha = buscarCanchaActiva(request.canchaId());
         validarHorarioDelComplejo(inicio, fin, cancha.getComplejo());
 
-        Usuario usuario = buscarUsuarioCliente(request.usuarioId());
+        validarUsuarioCliente(usuario);
         BigDecimal precioFinal = resolverPrecioVigente(cancha.getId());
 
         validarSinSolapamiento(cancha.getId(), inicio, fin);
@@ -129,14 +127,13 @@ public class ReservaService {
         }
     }
 
-    private Usuario buscarUsuarioCliente(Long usuarioId) {
-        Usuario usuario = usuarioRepository.findById(usuarioId)
-                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario con id " + usuarioId + " no encontrado"));
-
-        if (usuario.getRol() != RolUsuario.CLIENTE) {
-            throw new ReglaNegocioException("El usuario con id " + usuarioId + " no tiene rol CLIENTE");
+    private void validarUsuarioCliente(Usuario usuario) {
+        if (usuario == null) {
+            throw new RecursoNoEncontradoException("Usuario no encontrado");
         }
-        return usuario;
+        if (usuario.getRol() != RolUsuario.CLIENTE) {
+            throw new ReglaNegocioException("El usuario con id " + usuario.getId() + " no tiene rol CLIENTE");
+        }
     }
 
     /**

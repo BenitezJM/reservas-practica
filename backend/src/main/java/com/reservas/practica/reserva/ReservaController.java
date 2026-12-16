@@ -2,8 +2,10 @@ package com.reservas.practica.reserva;
 
 import com.reservas.practica.reserva.dto.CrearReservaRequest;
 import com.reservas.practica.reserva.dto.ReservaResponse;
+import com.reservas.practica.usuario.Usuario;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -22,7 +24,9 @@ public class ReservaController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ReservaResponse crearReserva(@Valid @RequestBody CrearReservaRequest request) {
-        return reservaService.crearReserva(request);
+    public ReservaResponse crearReserva(
+            @Valid @RequestBody CrearReservaRequest request,
+            @AuthenticationPrincipal Usuario usuario) {
+        return reservaService.crearReserva(request, usuario);
     }
 }

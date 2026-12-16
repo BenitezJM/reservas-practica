@@ -54,8 +54,7 @@ class ReservaServiceTest {
                 null
         );
 
-        ReservaResponse response = resultado.service().crearReserva(
-                new CrearReservaRequest(1L, 2L, INICIO_VALIDO, FIN_VALIDO));
+        ReservaResponse response = resultado.service().crearReserva(new CrearReservaRequest(1L, INICIO_VALIDO, FIN_VALIDO), crearUsuario(2L, RolUsuario.CLIENTE));
 
         assertThat(response.id()).isEqualTo(100L);
         assertThat(response.canchaId()).isEqualTo(1L);
@@ -86,7 +85,7 @@ class ReservaServiceTest {
         OffsetDateTime inicioConOffset = OffsetDateTime.of(2026, 12, 5, 6, 0, 0, 0, ZoneOffset.ofHours(-3));
         OffsetDateTime finConOffset = OffsetDateTime.of(2026, 12, 5, 7, 0, 0, 0, ZoneOffset.ofHours(-3));
 
-        resultado.service().crearReserva(new CrearReservaRequest(1L, 2L, inicioConOffset, finConOffset));
+        resultado.service().crearReserva(new CrearReservaRequest(1L, inicioConOffset, finConOffset), crearUsuario(2L, RolUsuario.CLIENTE));
 
         Reserva guardada = resultado.guardada().get();
         assertThat(guardada.getFechaInicio()).isEqualTo(INICIO_VALIDO);
@@ -100,8 +99,7 @@ class ReservaServiceTest {
         Resultado resultado = servicioConTarifaValida();
         OffsetDateTime inicioPasado = OffsetDateTime.of(2026, 12, 1, 10, 0, 0, 0, ZoneOffset.UTC);
 
-        assertThatThrownBy(() -> resultado.service().crearReserva(
-                new CrearReservaRequest(1L, 2L, inicioPasado, inicioPasado.plusMinutes(60))))
+        assertThatThrownBy(() -> resultado.service().crearReserva(new CrearReservaRequest(1L, inicioPasado, inicioPasado.plusMinutes(60)), crearUsuario(2L, RolUsuario.CLIENTE)))
                 .isInstanceOf(ReglaNegocioException.class)
                 .hasMessageContaining("pasado");
     }
@@ -111,8 +109,7 @@ class ReservaServiceTest {
     void debeRechazarDuracionDistintaDe60Minutos() {
         Resultado resultado = servicioConTarifaValida();
 
-        assertThatThrownBy(() -> resultado.service().crearReserva(
-                new CrearReservaRequest(1L, 2L, INICIO_VALIDO, INICIO_VALIDO.plusMinutes(90))))
+        assertThatThrownBy(() -> resultado.service().crearReserva(new CrearReservaRequest(1L, INICIO_VALIDO, INICIO_VALIDO.plusMinutes(90)), crearUsuario(2L, RolUsuario.CLIENTE)))
                 .isInstanceOf(ReglaNegocioException.class)
                 .hasMessageContaining("60 minutos");
     }
@@ -123,8 +120,7 @@ class ReservaServiceTest {
         Resultado resultado = servicioConTarifaValida();
         OffsetDateTime inicioMediaHora = OffsetDateTime.of(2026, 12, 5, 9, 30, 0, 0, ZoneOffset.UTC);
 
-        assertThatThrownBy(() -> resultado.service().crearReserva(
-                new CrearReservaRequest(1L, 2L, inicioMediaHora, inicioMediaHora.plusMinutes(60))))
+        assertThatThrownBy(() -> resultado.service().crearReserva(new CrearReservaRequest(1L, inicioMediaHora, inicioMediaHora.plusMinutes(60)), crearUsuario(2L, RolUsuario.CLIENTE)))
                 .isInstanceOf(ReglaNegocioException.class)
                 .hasMessageContaining("hora en punto");
     }
@@ -135,8 +131,7 @@ class ReservaServiceTest {
         Resultado resultado = servicioConTarifaValida();
         OffsetDateTime inicioAntesDeApertura = OffsetDateTime.of(2026, 12, 5, 7, 0, 0, 0, ZoneOffset.UTC);
 
-        assertThatThrownBy(() -> resultado.service().crearReserva(
-                new CrearReservaRequest(1L, 2L, inicioAntesDeApertura, inicioAntesDeApertura.plusMinutes(60))))
+        assertThatThrownBy(() -> resultado.service().crearReserva(new CrearReservaRequest(1L, inicioAntesDeApertura, inicioAntesDeApertura.plusMinutes(60)), crearUsuario(2L, RolUsuario.CLIENTE)))
                 .isInstanceOf(ReglaNegocioException.class)
                 .hasMessageContaining("fuera del horario");
     }
@@ -147,8 +142,7 @@ class ReservaServiceTest {
         Resultado resultado = servicioConTarifaValida();
         OffsetDateTime inicioUltimoTurno = OffsetDateTime.of(2026, 12, 5, 23, 0, 0, 0, ZoneOffset.UTC);
 
-        assertThatThrownBy(() -> resultado.service().crearReserva(
-                new CrearReservaRequest(1L, 2L, inicioUltimoTurno, inicioUltimoTurno.plusMinutes(60))))
+        assertThatThrownBy(() -> resultado.service().crearReserva(new CrearReservaRequest(1L, inicioUltimoTurno, inicioUltimoTurno.plusMinutes(60)), crearUsuario(2L, RolUsuario.CLIENTE)))
                 .isInstanceOf(ReglaNegocioException.class)
                 .hasMessageContaining("fuera del horario");
     }
@@ -160,8 +154,7 @@ class ReservaServiceTest {
         Resultado resultado = crearService(
                 Optional.empty(), Optional.of(usuario), Optional.empty(), List.of(), null);
 
-        assertThatThrownBy(() -> resultado.service().crearReserva(
-                new CrearReservaRequest(99L, 2L, INICIO_VALIDO, FIN_VALIDO)))
+        assertThatThrownBy(() -> resultado.service().crearReserva(new CrearReservaRequest(99L, INICIO_VALIDO, FIN_VALIDO), crearUsuario(2L, RolUsuario.CLIENTE)))
                 .isInstanceOf(RecursoNoEncontradoException.class)
                 .hasMessageContaining("99");
     }
@@ -174,8 +167,7 @@ class ReservaServiceTest {
         Resultado resultado = crearService(
                 Optional.of(canchaInactiva), Optional.of(usuario), Optional.empty(), List.of(), null);
 
-        assertThatThrownBy(() -> resultado.service().crearReserva(
-                new CrearReservaRequest(1L, 2L, INICIO_VALIDO, FIN_VALIDO)))
+        assertThatThrownBy(() -> resultado.service().crearReserva(new CrearReservaRequest(1L, INICIO_VALIDO, FIN_VALIDO), crearUsuario(2L, RolUsuario.CLIENTE)))
                 .isInstanceOf(RecursoNoEncontradoException.class);
     }
 
@@ -191,10 +183,9 @@ class ReservaServiceTest {
                 null
         );
 
-        assertThatThrownBy(() -> resultado.service().crearReserva(
-                new CrearReservaRequest(1L, 99L, INICIO_VALIDO, FIN_VALIDO)))
+        assertThatThrownBy(() -> resultado.service().crearReserva(new CrearReservaRequest(1L, INICIO_VALIDO, FIN_VALIDO), null))
                 .isInstanceOf(RecursoNoEncontradoException.class)
-                .hasMessageContaining("99");
+                .hasMessageContaining("Usuario no encontrado");
     }
 
     @Test
@@ -210,8 +201,7 @@ class ReservaServiceTest {
                 null
         );
 
-        assertThatThrownBy(() -> resultado.service().crearReserva(
-                new CrearReservaRequest(1L, 3L, INICIO_VALIDO, FIN_VALIDO)))
+        assertThatThrownBy(() -> resultado.service().crearReserva(new CrearReservaRequest(1L, INICIO_VALIDO, FIN_VALIDO), crearUsuario(3L, RolUsuario.ADMIN)))
                 .isInstanceOf(ReglaNegocioException.class)
                 .hasMessageContaining("CLIENTE");
     }
@@ -224,8 +214,7 @@ class ReservaServiceTest {
         Resultado resultado = crearService(
                 Optional.of(cancha), Optional.of(usuario), Optional.empty(), List.of(), null);
 
-        assertThatThrownBy(() -> resultado.service().crearReserva(
-                new CrearReservaRequest(1L, 2L, INICIO_VALIDO, FIN_VALIDO)))
+        assertThatThrownBy(() -> resultado.service().crearReserva(new CrearReservaRequest(1L, INICIO_VALIDO, FIN_VALIDO), crearUsuario(2L, RolUsuario.CLIENTE)))
                 .isInstanceOf(ReglaNegocioException.class)
                 .hasMessageContaining("tarifa");
     }
@@ -252,8 +241,7 @@ class ReservaServiceTest {
                 null
         );
 
-        assertThatThrownBy(() -> resultado.service().crearReserva(
-                new CrearReservaRequest(1L, 2L, INICIO_VALIDO, FIN_VALIDO)))
+        assertThatThrownBy(() -> resultado.service().crearReserva(new CrearReservaRequest(1L, INICIO_VALIDO, FIN_VALIDO), crearUsuario(2L, RolUsuario.CLIENTE)))
                 .isInstanceOf(ReservaSolapadaException.class)
                 .hasMessageContaining("reservado");
 
@@ -275,8 +263,7 @@ class ReservaServiceTest {
                 new DataIntegrityViolationException("could not execute statement", causa)
         );
 
-        assertThatThrownBy(() -> resultado.service().crearReserva(
-                new CrearReservaRequest(1L, 2L, INICIO_VALIDO, FIN_VALIDO)))
+        assertThatThrownBy(() -> resultado.service().crearReserva(new CrearReservaRequest(1L, INICIO_VALIDO, FIN_VALIDO), crearUsuario(2L, RolUsuario.CLIENTE)))
                 .isInstanceOf(ReservaSolapadaException.class)
                 .hasMessageContaining("reservado");
     }
@@ -295,8 +282,7 @@ class ReservaServiceTest {
                 new DataIntegrityViolationException("could not execute statement", causa)
         );
 
-        assertThatThrownBy(() -> resultado.service().crearReserva(
-                new CrearReservaRequest(1L, 2L, INICIO_VALIDO, FIN_VALIDO)))
+        assertThatThrownBy(() -> resultado.service().crearReserva(new CrearReservaRequest(1L, INICIO_VALIDO, FIN_VALIDO), crearUsuario(2L, RolUsuario.CLIENTE)))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 

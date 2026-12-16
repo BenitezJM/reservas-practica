@@ -1,10 +1,10 @@
 package com.reservas.practica.reserva;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.reservas.practica.TestcontainersConfiguration;
 import com.reservas.practica.complejo.Cancha;
 import com.reservas.practica.complejo.CanchaRepository;
 import com.reservas.practica.reserva.dto.ReservaResponse;
+import com.reservas.practica.security.JwtService;
 import com.reservas.practica.tarifa.TarifaHoraria;
 import com.reservas.practica.tarifa.TarifaHorariaRepository;
 import com.reservas.practica.usuario.RolUsuario;
@@ -16,7 +16,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -42,7 +41,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@Import(TestcontainersConfiguration.class)
 class ReservaControllerIT {
 
     @Autowired
@@ -62,6 +60,9 @@ class ReservaControllerIT {
 
     @Autowired
     private TarifaHorariaRepository tarifaHorariaRepository;
+
+    @Autowired
+    private JwtService jwtService;
 
     private final List<Long> tarifasCreadasIds = new ArrayList<>();
     private final List<Long> usuariosCreadosIds = new ArrayList<>();
@@ -87,8 +88,9 @@ class ReservaControllerIT {
         OffsetDateTime inicio = enFechaFutura(9);
 
         MvcResult result = mockMvc.perform(post("/api/v1/reservas")
+                        .header("Authorization", bearer(usuario))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(jsonReserva(cancha.getId(), usuario.getId(), inicio)))
+                        .content(jsonReserva(cancha.getId(), inicio)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.canchaId").value(cancha.getId()))
                 .andExpect(jsonPath("$.usuarioId").value(usuario.getId()))
@@ -117,8 +119,9 @@ class ReservaControllerIT {
                 cancha, usuario, inicio, inicio.plusHours(1), EstadoReserva.CONFIRMADA, new BigDecimal("5000.00")));
 
         mockMvc.perform(post("/api/v1/reservas")
+                        .header("Authorization", bearer(usuario))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(jsonReserva(cancha.getId(), usuario.getId(), inicio)))
+                        .content(jsonReserva(cancha.getId(), inicio)))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.status").value(409))
                 .andExpect(jsonPath("$.title").value("Reserva solapada"))
@@ -135,8 +138,9 @@ class ReservaControllerIT {
         OffsetDateTime inicio = enFechaFutura(9);
 
         mockMvc.perform(post("/api/v1/reservas")
+                        .header("Authorization", bearer(usuario))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(jsonReserva(cancha.getId(), usuario.getId(), inicio, inicio.plusMinutes(90))))
+                        .content(jsonReserva(cancha.getId(), inicio, inicio.plusMinutes(90))))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.title").value("Regla de negocio violada"));
@@ -152,8 +156,9 @@ class ReservaControllerIT {
         OffsetDateTime inicio = enFechaFutura(7);
 
         mockMvc.perform(post("/api/v1/reservas")
+                        .header("Authorization", bearer(usuario))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(jsonReserva(cancha.getId(), usuario.getId(), inicio)))
+                        .content(jsonReserva(cancha.getId(), inicio)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400));
 
@@ -168,8 +173,9 @@ class ReservaControllerIT {
         OffsetDateTime inicio = LocalDate.now(ZoneOffset.UTC).minusDays(1).atTime(9, 0).atOffset(ZoneOffset.UTC);
 
         mockMvc.perform(post("/api/v1/reservas")
+                        .header("Authorization", bearer(usuario))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(jsonReserva(cancha.getId(), usuario.getId(), inicio)))
+                        .content(jsonReserva(cancha.getId(), inicio)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400));
 
@@ -182,23 +188,24 @@ class ReservaControllerIT {
         Usuario usuario = clienteDePrueba();
 
         mockMvc.perform(post("/api/v1/reservas")
+                        .header("Authorization", bearer(usuario))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(jsonReserva(999_999L, usuario.getId(), enFechaFutura(9))))
+                        .content(jsonReserva(999_999L, enFechaFutura(9))))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404))
                 .andExpect(jsonPath("$.title").value("Recurso no encontrado"));
     }
 
     @Test
-    @DisplayName("POST /reservas con usuario inexistente devuelve 404")
-    void debeRechazarUsuarioInexistente() throws Exception {
+    @DisplayName("POST /reservas sin token devuelve 401")
+    void debeRechazarSolicitudSinToken() throws Exception {
         Cancha cancha = canchaFutbol5();
 
         mockMvc.perform(post("/api/v1/reservas")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(jsonReserva(cancha.getId(), 999_999L, enFechaFutura(9))))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.status").value(404));
+                        .content(jsonReserva(cancha.getId(), enFechaFutura(9))))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value(401));
     }
 
     @Test
@@ -210,8 +217,9 @@ class ReservaControllerIT {
         usuariosCreadosIds.add(admin.getId());
 
         mockMvc.perform(post("/api/v1/reservas")
+                        .header("Authorization", bearer(admin))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(jsonReserva(cancha.getId(), admin.getId(), enFechaFutura(9))))
+                        .content(jsonReserva(cancha.getId(), enFechaFutura(9))))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400));
 
@@ -225,8 +233,9 @@ class ReservaControllerIT {
         Usuario usuario = clienteDePrueba();
 
         MvcResult primera = mockMvc.perform(post("/api/v1/reservas")
+                        .header("Authorization", bearer(usuario))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(jsonReserva(cancha.getId(), usuario.getId(), enFechaFutura(9))))
+                        .content(jsonReserva(cancha.getId(), enFechaFutura(9))))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.precioFinal").value(5000.0))
                 .andReturn();
@@ -238,8 +247,9 @@ class ReservaControllerIT {
         tarifasCreadasIds.add(tarifaHorariaRepository.save(nuevaTarifa).getId());
 
         mockMvc.perform(post("/api/v1/reservas")
+                        .header("Authorization", bearer(usuario))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(jsonReserva(cancha.getId(), usuario.getId(), enFechaFutura(10))))
+                        .content(jsonReserva(cancha.getId(), enFechaFutura(10))))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.precioFinal").value(7500.0));
 
@@ -310,8 +320,9 @@ class ReservaControllerIT {
                 throw new IllegalStateException("No se recibió la señal de largada");
             }
             return mockMvc.perform(post("/api/v1/reservas")
+                            .header("Authorization", bearer(usuario))
                             .contentType(MediaType.APPLICATION_JSON)
-                            .content(jsonReserva(cancha.getId(), usuario.getId(), inicio)))
+                            .content(jsonReserva(cancha.getId(), inicio)))
                     .andReturn();
         };
     }
@@ -331,18 +342,21 @@ class ReservaControllerIT {
         return LocalDate.now(ZoneOffset.UTC).plusDays(7).atTime(hora, 0).atOffset(ZoneOffset.UTC);
     }
 
-    private String jsonReserva(Long canchaId, Long usuarioId, OffsetDateTime inicio) {
-        return jsonReserva(canchaId, usuarioId, inicio, inicio.plusHours(1));
+    private String bearer(Usuario usuario) {
+        return "Bearer " + jwtService.generarToken(usuario);
     }
 
-    private String jsonReserva(Long canchaId, Long usuarioId, OffsetDateTime inicio, OffsetDateTime fin) {
+    private String jsonReserva(Long canchaId, OffsetDateTime inicio) {
+        return jsonReserva(canchaId, inicio, inicio.plusHours(1));
+    }
+
+    private String jsonReserva(Long canchaId, OffsetDateTime inicio, OffsetDateTime fin) {
         return """
                 {
                     "canchaId": %d,
-                    "usuarioId": %d,
                     "fechaInicio": "%s",
                     "fechaFin": "%s"
                 }
-                """.formatted(canchaId, usuarioId, inicio, fin);
+                """.formatted(canchaId, inicio, fin);
     }
 }

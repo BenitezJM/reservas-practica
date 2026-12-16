@@ -73,7 +73,6 @@ class ReservaDtoTest {
     void testCrearReservaRequestValidationSuccess() {
         CrearReservaRequest request = new CrearReservaRequest(
                 1L,
-                2L,
                 OffsetDateTime.of(2026, 11, 20, 8, 0, 0, 0, ZoneOffset.UTC),
                 OffsetDateTime.of(2026, 11, 20, 9, 0, 0, 0, ZoneOffset.UTC)
         );
@@ -86,16 +85,15 @@ class ReservaDtoTest {
     @Test
     @DisplayName("CrearReservaRequest con campos nulos falla validación con mensajes esperados")
     void testCrearReservaRequestValidationFailure() {
-        CrearReservaRequest request = new CrearReservaRequest(null, null, null, null);
+        CrearReservaRequest request = new CrearReservaRequest(null, null, null);
 
         Set<ConstraintViolation<CrearReservaRequest>> violations = validator.validate(request);
 
-        assertThat(violations).hasSize(4);
+        assertThat(violations).hasSize(3);
         assertThat(violations)
                 .extracting(ConstraintViolation::getMessage)
                 .containsExactlyInAnyOrder(
                         "El id de la cancha es obligatorio",
-                        "El id del usuario es obligatorio",
                         "La fecha y hora de inicio es obligatoria",
                         "La fecha y hora de fin es obligatoria"
                 );
@@ -107,7 +105,6 @@ class ReservaDtoTest {
         String json = """
                 {
                     "canchaId": 1,
-                    "usuarioId": 2,
                     "fechaInicio": "2026-11-20T08:00:00Z",
                     "fechaFin": "2026-11-20T09:00:00Z"
                 }
@@ -116,7 +113,6 @@ class ReservaDtoTest {
         CrearReservaRequest request = objectMapper.readValue(json, CrearReservaRequest.class);
 
         assertThat(request.canchaId()).isEqualTo(1L);
-        assertThat(request.usuarioId()).isEqualTo(2L);
         assertThat(request.fechaInicio()).isEqualTo(OffsetDateTime.of(2026, 11, 20, 8, 0, 0, 0, ZoneOffset.UTC));
         assertThat(request.fechaFin()).isEqualTo(OffsetDateTime.of(2026, 11, 20, 9, 0, 0, 0, ZoneOffset.UTC));
     }
