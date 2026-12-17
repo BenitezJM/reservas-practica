@@ -1,0 +1,55 @@
+<section class="auth-card">
+  <h1>Crear cuenta</h1>
+
+  @if (error()) {
+    <p class="auth-error" role="alert">{{ error() }}</p>
+  }
+
+  <form (ngSubmit)="onSubmit()">
+    <label>
+      Nombre
+      <input
+        type="text"
+        name="nombre"
+        [ngModel]="nombre()"
+        (ngModelChange)="nombre.set($event)"
+        required
+      />
+    </label>
+
+    <label>
+      Email
+      <input
+        type="email"
+        name="email"
+        [ngModel]="email()"
+        (ngModelChange)="email.set($event)"
+        required
+      />
+    </label>
+
+    <label>
+      Contraseña (mínimo 8 caracteres)
+      <input
+        type="password"
+        name="password"
+        [ngModel]="password()"
+        (ngModelChange)="password.set($event)"
+        minlength="8"
+        required
+      />
+    </label>
+
+    <button type="submit" [disabled]="cargando()">
+      @if (cargando()) {
+        Registrando...
+      } @else {
+        Registrarse
+      }
+    </button>
+  </form>
+
+  <p class="auth-link">
+    ¿Ya tenés cuenta? <a routerLink="/login">Iniciá sesión</a>
+  </p>
+</section>

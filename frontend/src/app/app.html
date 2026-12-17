@@ -1,1 +1,16 @@
-<router-outlet />
+<header class="app-header">
+  <a routerLink="/">Reservas</a>
+  <nav>
+    @if (authService.isAuthenticated()) {
+      <span>{{ authService.usuario()?.nombre }}</span>
+      <button type="button" (click)="authService.logout()">Cerrar sesión</button>
+    } @else {
+      <a routerLink="/login">Iniciar sesión</a>
+      <a routerLink="/registro">Registrarse</a>
+    }
+  </nav>
+</header>
+
+<main>
+  <router-outlet />
+</main>

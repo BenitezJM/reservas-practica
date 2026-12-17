@@ -1,0 +1,43 @@
+<section class="auth-card">
+  <h1>Iniciar sesión</h1>
+
+  @if (error()) {
+    <p class="auth-error" role="alert">{{ error() }}</p>
+  }
+
+  <form (ngSubmit)="onSubmit()">
+    <label>
+      Email
+      <input
+        type="email"
+        name="email"
+        [ngModel]="email()"
+        (ngModelChange)="email.set($event)"
+        required
+      />
+    </label>
+
+    <label>
+      Contraseña
+      <input
+        type="password"
+        name="password"
+        [ngModel]="password()"
+        (ngModelChange)="password.set($event)"
+        required
+      />
+    </label>
+
+    <button type="submit" [disabled]="cargando()">
+      @if (cargando()) {
+        Ingresando...
+      } @else {
+        Ingresar
+      }
+    </button>
+  </form>
+
+  <p class="auth-link">
+    ¿No tenés cuenta? <a routerLink="/registro">Registrate</a>
+  </p>
+</section>

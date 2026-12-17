@@ -8,4 +8,18 @@ export const routes: Routes = [
         (m) => m.DisponibilidadComponent,
       ),
   },
+  {
+    path: 'login',
+    loadComponent: () =>
+      import('./features/auth/login.component').then((m) => m.LoginComponent),
+  },
+  {
+    path: 'registro',
+    loadComponent: () =>
+      import('./features/auth/registro.component').then((m) => m.RegistroComponent),
+  },
+  {
+    path: '**',
+    redirectTo: '',
+  },
 ];
