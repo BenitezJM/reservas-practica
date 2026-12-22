@@ -56,6 +56,11 @@ class SecurityConfigTest {
         String adminPing() {
             return "pong";
         }
+
+        @GetMapping("/api/v1/admin/directo")
+        String adminDirecto() {
+            return "ok";
+        }
     }
 
     @Test
@@ -104,5 +109,29 @@ class SecurityConfigTest {
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.status").value(403))
                 .andExpect(jsonPath("$.title").value("Acceso denegado"));
+    }
+
+    @Test
+    void endpointAdminSinPreAuthorizeConRolClienteDevuelve403() throws Exception {
+        Usuario cliente = new Usuario("cliente@test.com", "Cliente", RolUsuario.CLIENTE, "hash");
+        cliente.setId(1L);
+        String token = jwtService.generarToken(cliente);
+        when(usuarioRepository.findByEmail("cliente@test.com")).thenReturn(Optional.of(cliente));
+
+        mockMvc.perform(get("/api/v1/admin/directo")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void endpointAdminConRolAdminDevuelve200() throws Exception {
+        Usuario admin = new Usuario("admin@test.com", "Admin", RolUsuario.ADMIN, "hash");
+        admin.setId(2L);
+        String token = jwtService.generarToken(admin);
+        when(usuarioRepository.findByEmail("admin@test.com")).thenReturn(Optional.of(admin));
+
+        mockMvc.perform(get("/api/v1/admin/directo")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk());
     }
 }
