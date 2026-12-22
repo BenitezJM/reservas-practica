@@ -26,12 +26,12 @@ Excluye:
 - **R10 — Identidad desde el token:** `POST /api/v1/reservas` toma el usuario autenticado del contexto de seguridad (JWT), no del body.
 
 ## Criterios de aceptación
-- [ ] Dado un email nuevo y contraseña válida, cuando se envía `POST /api/v1/auth/registro`, entonces se crea el usuario con rol `CLIENTE` y se devuelve `201 Created` con el token JWT.
-- [ ] Dado un email ya registrado, cuando se intenta registrar nuevamente, entonces el backend responde `409 Conflict` (RFC 7807).
-- [ ] Dado credenciales válidas, cuando se envía `POST /api/v1/auth/login`, entonces el backend responde `200 OK` con el token JWT y datos básicos del usuario.
-- [ ] Dado credenciales inválidas, cuando se envía `POST /api/v1/auth/login`, entonces el backend responde `401 Unauthorized` (RFC 7807).
-- [ ] Dado un usuario sin token, cuando intenta `POST /api/v1/reservas`, entonces el backend responde `401 Unauthorized`.
-- [ ] Dado un usuario autenticado en el frontend, cuando confirma una reserva, entonces el interceptor adjunta `Authorization: Bearer <token>` y la reserva queda asociada a su usuario.
+- [x] Dado un email nuevo y contraseña válida, cuando se envía `POST /api/v1/auth/registro`, entonces se crea el usuario con rol `CLIENTE` y se devuelve `201 Created` con el token JWT.
+- [x] Dado un email ya registrado, cuando se intenta registrar nuevamente, entonces el backend responde `409 Conflict` (RFC 7807).
+- [x] Dado credenciales válidas, cuando se envía `POST /api/v1/auth/login`, entonces el backend responde `200 OK` con el token JWT y datos básicos del usuario.
+- [x] Dado credenciales inválidas, cuando se envía `POST /api/v1/auth/login`, entonces el backend responde `401 Unauthorized` (RFC 7807).
+- [x] Dado un usuario sin token, cuando intenta `POST /api/v1/reservas`, entonces el backend responde `401 Unauthorized`.
+- [x] Dado un usuario autenticado en el frontend, cuando confirma una reserva, entonces el interceptor adjunta `Authorization: Bearer <token>` y la reserva queda asociada a su usuario.
 
 ## Casos borde y errores
 - Token JWT expirado o con firma inválida → `401 Unauthorized`.
