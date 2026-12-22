@@ -15,11 +15,17 @@ public class Complejo {
     @Column(name = "nombre", nullable = false, length = 100)
     private String nombre;
 
+    @Column(name = "direccion", nullable = false, length = 255)
+    private String direccion = "";
+
     @Column(name = "hora_apertura", nullable = false)
     private LocalTime horaApertura;
 
     @Column(name = "hora_cierre", nullable = false)
     private LocalTime horaCierre;
+
+    @Column(name = "activo", nullable = false)
+    private boolean activo = true;
 
     public Complejo() {
     }
@@ -60,6 +66,22 @@ public class Complejo {
 
     public void setHoraCierre(LocalTime horaCierre) {
         this.horaCierre = horaCierre;
+    }
+
+    public String getDireccion() {
+        return direccion;
+    }
+
+    public void setDireccion(String direccion) {
+        this.direccion = direccion;
+    }
+
+    public boolean isActivo() {
+        return activo;
+    }
+
+    public void setActivo(boolean activo) {
+        this.activo = activo;
     }
 
     @Override

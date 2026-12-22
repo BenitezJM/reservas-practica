@@ -11,5 +11,6 @@
     <include file="db/changelog/changesets/004-agregar-creada-en-tarifa.xml"/>
     <include file="db/changelog/changesets/005-agregar-password-hash-usuario.xml"/>
     <include file="db/changelog/changesets/006-usuario-admin-inicial.xml"/>
+    <include file="db/changelog/changesets/007-agregar-direccion-y-activo-complejo.xml"/>
 
 </databaseChangeLog>
