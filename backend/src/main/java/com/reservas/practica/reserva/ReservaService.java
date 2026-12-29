@@ -108,7 +108,7 @@ public class ReservaService {
 
     private Cancha buscarCanchaActiva(Long canchaId) {
         return canchaRepository.findByIdWithComplejo(canchaId)
-                .filter(Cancha::isActiva)
+                .filter(c -> c.isActiva() && c.getComplejo().isActivo())
                 .orElseThrow(() -> new RecursoNoEncontradoException("Cancha con id " + canchaId + " no encontrada"));
     }
 

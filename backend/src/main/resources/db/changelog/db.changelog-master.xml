@@ -12,5 +12,7 @@
     <include file="db/changelog/changesets/005-agregar-password-hash-usuario.xml"/>
     <include file="db/changelog/changesets/006-usuario-admin-inicial.xml"/>
     <include file="db/changelog/changesets/007-agregar-direccion-y-activo-complejo.xml"/>
+    <include file="db/changelog/changesets/008-agregar-deporte-cancha.xml"/>
+    <include file="db/changelog/changesets/009-deporte-cancha-check-constraint.xml"/>
 
 </databaseChangeLog>

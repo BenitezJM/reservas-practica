@@ -35,8 +35,8 @@
   - `ComplejoRequest`: `nombre` (`@NotBlank`), `direccion` (`@NotBlank`), `horarioApertura` (`@NotNull LocalTime`), `horarioCierre` (`@NotNull LocalTime`), `activo` (`boolean`).
   - `ComplejoResponse`: `id`, `nombre`, `direccion`, `horarioApertura`, `horarioCierre`, `activo`.
 - **Canchas:**
-  - `CanchaRequest`: `complejoId` (`@NotNull`), `nombre` (`@NotBlank`), `deporte` (`@NotBlank`), `precioHora` (`@NotNull @Positive BigDecimal`), `activo` (`boolean`).
-  - `CanchaResponse`: `id`, `complejoId`, `complejoNombre`, `nombre`, `deporte`, `precioHora`, `activo`.
+  - `CanchaRequest`: `complejoId` (`@NotNull`), `nombre` (`@NotBlank`), `deporte` (`@NotNull Deporte`: `FUTBOL`, `PADEL`, `TENIS`, `BASQUET`, `VOLEY`), `precioHora` (`@NotNull @Positive BigDecimal`), `activo` (`boolean`).
+  - `CanchaResponse`: `id`, `complejoId`, `complejoNombre`, `nombre`, `deporte` (`Deporte`), `precioHora`, `activo`.
 - **Estado compartido:**
   - `EstadoRequest`: `activo` (`@NotNull Boolean`).
 - **Reservas (Admin):**

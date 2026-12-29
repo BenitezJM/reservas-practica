@@ -213,7 +213,7 @@ class ReservaControllerIT {
     void debeRechazarUsuarioQueNoEsCliente() throws Exception {
         Cancha cancha = canchaFutbol5();
         Usuario admin = usuarioRepository.save(
-                new Usuario("admin-temporal@test.com", "Admin Temporal", RolUsuario.ADMIN));
+                new Usuario("admin-temporal@test.com", "Admin Temporal", RolUsuario.ADMIN, "hash-test"));
         usuariosCreadosIds.add(admin.getId());
 
         mockMvc.perform(post("/api/v1/reservas")
@@ -263,7 +263,7 @@ class ReservaControllerIT {
         Cancha cancha = canchaFutbol5();
         Usuario primerCliente = clienteDePrueba();
         Usuario segundoCliente = usuarioRepository.save(
-                new Usuario("cliente-concurrente@test.com", "Cliente Concurrente", RolUsuario.CLIENTE));
+                new Usuario("cliente-concurrente@test.com", "Cliente Concurrente", RolUsuario.CLIENTE, "hash-test"));
         usuariosCreadosIds.add(segundoCliente.getId());
 
         OffsetDateTime inicio = enFechaFutura(9);

@@ -18,6 +18,10 @@ public class Cancha {
     @Column(name = "nombre", nullable = false, length = 50)
     private String nombre;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "deporte", nullable = false, length = 50)
+    private Deporte deporte = Deporte.FUTBOL;
+
     @Column(name = "activa", nullable = false)
     private boolean activa = true;
 
@@ -52,6 +56,14 @@ public class Cancha {
 
     public void setNombre(String nombre) {
         this.nombre = nombre;
+    }
+
+    public Deporte getDeporte() {
+        return deporte;
+    }
+
+    public void setDeporte(Deporte deporte) {
+        this.deporte = deporte;
     }
 
     public boolean isActiva() {

@@ -66,7 +66,7 @@ public class DisponibilidadService {
         }
 
         Cancha cancha = canchaRepository.findByIdWithComplejo(canchaId)
-                .filter(Cancha::isActiva)
+                .filter(c -> c.isActiva() && c.getComplejo().isActivo())
                 .orElseThrow(() -> new RecursoNoEncontradoException("Cancha con id " + canchaId + " no encontrada"));
 
         BigDecimal precio = tarifaHorariaRepository.findFirstByCanchaIdOrderByCreadaEnDescIdDesc(canchaId)
